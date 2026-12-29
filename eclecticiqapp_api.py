@@ -139,7 +139,11 @@ class EclecticIQ_api:
         self.proxies = self.set_eiq_proxy()
         self.eiq_api_version = eiq_api_version
         self.taxonomie_dict = {}
-        self.headers = {"user-agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"}
+        self.headers = {
+            "user-agent": USER_AGENT,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
         self.get_outh_token(test_credentials=init_cred_test)
 
     def set_logger(self, logger):
@@ -165,8 +169,20 @@ class EclecticIQ_api:
     def set_eiq_proxy(self):
         if self.proxy_ip and self.proxy_username and self.proxy_password:
             return {
-                "http": "http://" + self.proxy_username + ":" + self.proxy_password + "@" + self.proxy_ip + "/",
-                "https": "http://" + self.proxy_username + ":" + self.proxy_password + "@" + self.proxy_ip + "/",
+                "http": "http://"
+                + self.proxy_username
+                + ":"
+                + self.proxy_password
+                + "@"
+                + self.proxy_ip
+                + "/",
+                "https": "http://"
+                + self.proxy_username
+                + ":"
+                + self.proxy_password
+                + "@"
+                + self.proxy_ip
+                + "/",
             }
         elif self.proxy_ip:
             return {
@@ -183,7 +199,13 @@ class EclecticIQ_api:
             self.headers["Authorization"] = "Bearer " + self.eiq_password
 
             if test_credentials:
-                r = requests.get(self.baseurl + "/api", headers=self.headers, verify=self.verify_ssl, proxies=self.proxies, timeout=300)
+                r = requests.get(
+                    self.baseurl + "/api",
+                    headers=self.headers,
+                    verify=self.verify_ssl,
+                    proxies=self.proxies,
+                    timeout=300,
+                )
 
                 if r and r.status_code in [100, 200, 201, 202]:
                     self.eiq_logging.info("Authentication successful")
@@ -214,25 +236,51 @@ class EclecticIQ_api:
         try:
             if method == "post":
                 r = requests.post(
-                    url, headers=self.headers, params=params, data=json.dumps(data), verify=self.verify_ssl, proxies=self.proxies, timeout=300
+                    url,
+                    headers=self.headers,
+                    params=params,
+                    data=json.dumps(data),
+                    verify=self.verify_ssl,
+                    proxies=self.proxies,
+                    timeout=300,
                 )
             elif method == "put":
                 r = requests.put(
-                    url, headers=self.headers, params=params, data=json.dumps(data), verify=self.verify_ssl, proxies=self.proxies, timeout=300
+                    url,
+                    headers=self.headers,
+                    params=params,
+                    data=json.dumps(data),
+                    verify=self.verify_ssl,
+                    proxies=self.proxies,
+                    timeout=300,
                 )
             elif method == "get":
                 r = requests.get(
-                    url, headers=self.headers, params=params, data=json.dumps(data), verify=self.verify_ssl, proxies=self.proxies, timeout=300
+                    url,
+                    headers=self.headers,
+                    params=params,
+                    data=json.dumps(data),
+                    verify=self.verify_ssl,
+                    proxies=self.proxies,
+                    timeout=300,
                 )
             elif method == "delete":
                 r = requests.delete(
-                    url, headers=self.headers, params=params, data=json.dumps(data), verify=self.verify_ssl, proxies=self.proxies, timeout=300
+                    url,
+                    headers=self.headers,
+                    params=params,
+                    data=json.dumps(data),
+                    verify=self.verify_ssl,
+                    proxies=self.proxies,
+                    timeout=300,
                 )
             else:
                 self.eiq_logging.error("Unknown method: " + str(method))
                 raise Exception
         except Exception as e:
-            self.eiq_logging.exception(f"Could not perform request to EclecticIQ VA: {method}: {url}. Exception: {e}")
+            self.eiq_logging.exception(
+                f"Could not perform request to EclecticIQ VA: {method}: {url}. Exception: {e}"
+            )
 
         if r and r.status_code in [100, 200, 201, 202, 204]:
             return r
@@ -260,8 +308,14 @@ class EclecticIQ_api:
 
     def get_source_group_uid(self, group_name):
         # get source group UID.
-        self.eiq_logging.debug("Requesting source id for specified group, name=[" + str(group_name) + "]")
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["groups"], params="filter[name]=" + str(group_name))
+        self.eiq_logging.debug(
+            "Requesting source id for specified group, name=[" + str(group_name) + "]"
+        )
+        r = self.send_api_request(
+            "get",
+            path=API_PATHS[self.eiq_api_version]["groups"],
+            params="filter[name]=" + str(group_name),
+        )
 
         if not r.json()["data"]:
             self.eiq_logging.error(
@@ -277,8 +331,14 @@ class EclecticIQ_api:
 
     def get_source_group_order_id(self, group_name):
         # get source group UID.
-        self.eiq_logging.debug("Requesting source id for specified group, name=[" + str(group_name) + "]")
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["groups"], params="filter[name]=" + str(group_name))
+        self.eiq_logging.debug(
+            "Requesting source id for specified group, name=[" + str(group_name) + "]"
+        )
+        r = self.send_api_request(
+            "get",
+            path=API_PATHS[self.eiq_api_version]["groups"],
+            params="filter[name]=" + str(group_name),
+        )
 
         return r.json()["data"][0]["id"]
 
@@ -305,7 +365,9 @@ class EclecticIQ_api:
         self.eiq_logging.debug(f"Enriching observable.{observable_id}")
         run_dict = {"data": {"enricher_tasks": [enricher_id], "extracts": [observable_id]}}
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["enrichers-run"], data=run_dict)
+        r = self.send_api_request(
+            "post", path=API_PATHS[self.eiq_api_version]["enrichers-run"], data=run_dict
+        )
 
         return r.json()["data"]
 
@@ -378,7 +440,9 @@ class EclecticIQ_api:
             }
         }
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["incoming_feeds"], data=create_feed_dict)
+        r = self.send_api_request(
+            "post", path=API_PATHS[self.eiq_api_version]["incoming_feeds"], data=create_feed_dict
+        )
 
         result = (json.loads(r.text))["data"]
 
@@ -407,7 +471,9 @@ class EclecticIQ_api:
         }
 
         r = self.send_api_request(
-            "post", path=API_PATHS[self.eiq_api_version]["tasks"] + str(feed_provider_task) + "/run", data=run_task_download_feed
+            "post",
+            path=API_PATHS[self.eiq_api_version]["tasks"] + str(feed_provider_task) + "/run",
+            data=run_task_download_feed,
         )
 
         result = (json.loads(r.text))["data"]
@@ -417,7 +483,9 @@ class EclecticIQ_api:
         # To delete Outgoing feed
         self.eiq_logging.info(f"Delete Outgoing Feed {feed_id}")
 
-        self.send_api_request("delete", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + str(feed_id))
+        self.send_api_request(
+            "delete", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + str(feed_id)
+        )
 
         result = "Outgoing Feed deleted"
         return result
@@ -426,7 +494,11 @@ class EclecticIQ_api:
         # To delete Incoming feed
         self.eiq_logging.info(f"Delete Incoming Feed {feed_id}")
 
-        self.send_api_request("delete", params="with_linked_data=true", path=API_PATHS[self.eiq_api_version]["incoming_feeds"] + str(feed_id))
+        self.send_api_request(
+            "delete",
+            params="with_linked_data=true",
+            path=API_PATHS[self.eiq_api_version]["incoming_feeds"] + str(feed_id),
+        )
 
         result = "Incoming Feed deleted"
         return result
@@ -435,7 +507,9 @@ class EclecticIQ_api:
         # To delete dataset
         self.eiq_logging.info(f"Delete Dataset {data_set_id}")
 
-        self.send_api_request("delete", path=API_PATHS[self.eiq_api_version]["dataset"] + str(data_set_id))
+        self.send_api_request(
+            "delete", path=API_PATHS[self.eiq_api_version]["dataset"] + str(data_set_id)
+        )
 
         result = "Dataset deleted"
         return result
@@ -445,15 +519,32 @@ class EclecticIQ_api:
 
         self.eiq_logging.info(f"Creating Dataset {title}")
 
-        create_dataset = {"data": {"is_dynamic": True, "name": title, "search_query": search_query, "workspaces": [1]}}
+        create_dataset = {
+            "data": {
+                "is_dynamic": True,
+                "name": title,
+                "search_query": search_query,
+                "workspaces": [1],
+            }
+        }
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["dataset"], data=create_dataset)
+        r = self.send_api_request(
+            "post", path=API_PATHS[self.eiq_api_version]["dataset"], data=create_dataset
+        )
 
         result = (json.loads(r.text))["data"]
 
         return result
 
-    def create_outgoing_feed(self, content_type, intel_set_id, feed_title, transport_type, update_strategy, access_group_name):
+    def create_outgoing_feed(
+        self,
+        content_type,
+        intel_set_id,
+        feed_title,
+        transport_type,
+        update_strategy,
+        access_group_name,
+    ):
         # create Outgoing feed
 
         self.eiq_logging.info(f"Creating Outgoing Feed {feed_title}")
@@ -616,7 +707,10 @@ class EclecticIQ_api:
                 # "source_reliability_filter": "null",
                 # "tlp_color_filter": "null",
                 # "tlp_color_override": "null",
-                "transport_configuration": {"authorized_groups": [authorized_group_order_id], "is_public": False},
+                "transport_configuration": {
+                    "authorized_groups": [authorized_group_order_id],
+                    "is_public": False,
+                },
                 "transport_type": transport_type,
                 "update_strategy": update_strategy,
                 "whitelist_sources": [],
@@ -625,7 +719,11 @@ class EclecticIQ_api:
             }
         }
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"], data=create_outgoing_feed)
+        r = self.send_api_request(
+            "post",
+            path=API_PATHS[self.eiq_api_version]["outgoing_feeds"],
+            data=create_outgoing_feed,
+        )
 
         result = (json.loads(r.text))["data"]
 
@@ -641,7 +739,10 @@ class EclecticIQ_api:
         enable_outgoing_feed_payload["data"]["is_active"] = True
 
         r = self.send_api_request(
-            "put", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + str(outgoing_feed_full_info["id"]), data=enable_outgoing_feed_payload
+            "put",
+            path=API_PATHS[self.eiq_api_version]["outgoing_feeds"]
+            + str(outgoing_feed_full_info["id"]),
+            data=enable_outgoing_feed_payload,
         )
 
         result = (json.loads(r.text))["data"]
@@ -680,7 +781,9 @@ class EclecticIQ_api:
 
         r = self.send_api_request(
             "post",
-            path=API_PATHS[self.eiq_api_version]["tasks"] + str(outgoing_feed_full_info["update_task"]) + "/run",
+            path=API_PATHS[self.eiq_api_version]["tasks"]
+            + str(outgoing_feed_full_info["update_task"])
+            + "/run",
             data=run_task_outgoing_feed,
         )
 
@@ -692,7 +795,9 @@ class EclecticIQ_api:
 
         self.eiq_logging.info(f"Requesting status of task: {task_id}")
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["task_status"] + task_id)
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["task_status"] + task_id
+        )
 
         result = (json.loads(r.text))["data"]
 
@@ -720,7 +825,9 @@ class EclecticIQ_api:
         if feed_id == "*":
             feed_id = ""
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + str(feed_id))
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + str(feed_id)
+        )
 
         result = (json.loads(r.text))["data"]
 
@@ -734,7 +841,9 @@ class EclecticIQ_api:
         if feed_id == "*":
             feed_id = ""
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["incoming_feeds"] + str(feed_id))
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["incoming_feeds"] + str(feed_id)
+        )
 
         result = (json.loads(r.text))["data"]
 
@@ -747,7 +856,12 @@ class EclecticIQ_api:
 
         if self.eiq_api_version == "FC":
             for k in feed_ids:
-                feed_result = {"id": k, "created_at": "", "update_strategy": "REPLACE", "packaging_status": "SUCCESS"}
+                feed_result = {
+                    "id": k,
+                    "created_at": "",
+                    "update_strategy": "REPLACE",
+                    "packaging_status": "SUCCESS",
+                }
                 result.append(feed_result)
             self.feeds_info = result
             return result
@@ -755,13 +869,18 @@ class EclecticIQ_api:
         for k in feed_ids:
             feed_result = {}
             try:
-                r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + k)
+                r = self.send_api_request(
+                    "get", path=API_PATHS[self.eiq_api_version]["outgoing_feeds"] + k
+                )
             except Exception:
                 self.eiq_logging.error(f"Feed id={k} information cannot be requested.")
                 continue
 
             if not r.json()["data"]:
-                self.eiq_logging.error("Feed id={0} information cannot be requested. Received response:" + str(r.json())).format(k)
+                self.eiq_logging.error(
+                    "Feed id={0} information cannot be requested. Received response:"
+                    + str(r.json())
+                ).format(k)
                 return "error_in_fetching_feed_info"
             else:
                 self.eiq_logging.debug(f"Feed id={k} information requested")
@@ -771,7 +890,10 @@ class EclecticIQ_api:
                 feed_result["packaging_status"] = r.json()["data"]["packaging_status"]
                 feed_result["name"] = r.json()["data"]["name"]
                 result.append(feed_result)
-                self.eiq_logging.debug(f"Feed id={k} information retrieved successfully. Received response:" + str(json.dumps(feed_result)))
+                self.eiq_logging.debug(
+                    f"Feed id={k} information retrieved successfully. Received response:"
+                    + str(json.dumps(feed_result))
+                )
 
         return result
 
@@ -797,26 +919,47 @@ class EclecticIQ_api:
         if feed["packaging_status"] == "SUCCESS" and feed["update_strategy"] == "REPLACE":
             self.eiq_logging.debug("Requesting block list for REPLACE feed.")
 
-            r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["feed_content_blocks"] + "{}/runs/latest".format(feed["id"]))
+            r = self.send_api_request(
+                "get",
+                path=API_PATHS[self.eiq_api_version]["feed_content_blocks"]
+                + "{}/runs/latest".format(feed["id"]),
+            )
 
             data = r.json()["data"]["content_blocks"]
             if feed_last_run["last_ingested"] == data[-1]:
-                self.eiq_logging.info("Received list contains {} blocks for feed id={}.".format(len(data), feed["id"]))
+                self.eiq_logging.info(
+                    "Received list contains {} blocks for feed id={}.".format(len(data), feed["id"])
+                )
                 return []
-            self.eiq_logging.info("Received list contains {} blocks for feed id={}.".format(len(data), feed["id"]))
+            self.eiq_logging.info(
+                "Received list contains {} blocks for feed id={}.".format(len(data), feed["id"])
+            )
             return data
 
-        elif feed["packaging_status"] == "SUCCESS" and (feed["update_strategy"] in ["APPEND", "DIFF"]):
-            self.eiq_logging.debug("Requesting block list for {} feed.".format(feed["update_strategy"]))
+        elif feed["packaging_status"] == "SUCCESS" and (
+            feed["update_strategy"] in ["APPEND", "DIFF"]
+        ):
+            self.eiq_logging.debug(
+                "Requesting block list for {} feed.".format(feed["update_strategy"])
+            )
 
-            r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["feed_content_blocks"] + "{}".format(feed["id"]) + "/")
+            r = self.send_api_request(
+                "get",
+                path=API_PATHS[self.eiq_api_version]["feed_content_blocks"]
+                + "{}".format(feed["id"])
+                + "/",
+            )
 
             data = r.json()["data"]["content_blocks"]
 
-            if (feed["created_at"] != feed_last_run["created_at"]) or feed_last_run["last_ingested"] is None:
+            if (feed["created_at"] != feed_last_run["created_at"]) or feed_last_run[
+                "last_ingested"
+            ] is None:
                 self.eiq_logging.info(
                     "Received list contains {} blocks for {} feed:{}. Feed created time changed or first run, "
-                    "reingestion of all the feed content.".format(len(data), feed["update_strategy"], feed["id"])
+                    "reingestion of all the feed content.".format(
+                        len(data), feed["update_strategy"], feed["id"]
+                    )
                 )
                 return data
             else:
@@ -824,21 +967,33 @@ class EclecticIQ_api:
                     last_ingested_index = data.index(feed_last_run["last_ingested"])
                     diff_data = data[last_ingested_index + 1 :]
                     self.eiq_logging.info(
-                        "Received list contains {} blocks for {} feed:{}.".format(len(diff_data), feed["update_strategy"], feed["id"])
+                        "Received list contains {} blocks for {} feed:{}.".format(
+                            len(diff_data), feed["update_strategy"], feed["id"]
+                        )
                     )
                     return diff_data
                 except ValueError:
-                    self.eiq_logging.error("Value of last ingested block not available in Feed {}.".format(feed["id"]))
+                    self.eiq_logging.error(
+                        "Value of last ingested block not available in Feed {}.".format(feed["id"])
+                    )
                     return None
 
         elif feed["packaging_status"] == "RUNNING":
-            self.eiq_logging.info("Feed id={} is running now. Collecting data is not possible.".format(feed["id"]))
+            self.eiq_logging.info(
+                "Feed id={} is running now. Collecting data is not possible.".format(feed["id"])
+            )
         else:
-            self.eiq_logging.info("Feed id={} update strategy is not supported. Use Replace or Diff".format(feed["id"]))
+            self.eiq_logging.info(
+                "Feed id={} update strategy is not supported. Use Replace or Diff".format(
+                    feed["id"]
+                )
+            )
 
     def get_group_name(self, group_id):
         self.eiq_logging.info(f"Getting group name by id:{group_id}")
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["group_id_search"] + str(group_id))
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["group_id_search"] + str(group_id)
+        )
 
         response = json.loads(r.text)
         result = {}
@@ -851,7 +1006,9 @@ class EclecticIQ_api:
     def get_observable_by_id(self, id):
         self.eiq_logging.info(f"Searching Observable with ID:{id}")
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["observable_search"] + "/" + str(id))
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["observable_search"] + "/" + str(id)
+        )
 
         observable_response = json.loads(r.text)
 
@@ -886,7 +1043,9 @@ class EclecticIQ_api:
         if type is not None:
             params["filter[type]"] = type
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["observable_search"], params=params)
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["observable_search"], params=params
+        )
 
         observable_response = json.loads(r.text)
 
@@ -902,14 +1061,20 @@ class EclecticIQ_api:
 
             for k in observable_response["data"][0]["sources"]:
                 source_lookup_data = self.get_group_name(extract_uuid_from_url(k))
-                result["source_name"] += str(source_lookup_data["type"]) + ": " + str(source_lookup_data["name"]) + "; "
+                result["source_name"] += (
+                    str(source_lookup_data["type"]) + ": " + str(source_lookup_data["name"]) + "; "
+                )
 
-            result["platform_link"] = self.baseurl + "/main/intel/all/browse/observable?tab=overview&id=" + result["id"]
+            result["platform_link"] = (
+                self.baseurl + "/main/intel/all/browse/observable?tab=overview&id=" + result["id"]
+            )
 
             return result
 
         elif observable_response["count"] > 1:
-            self.eiq_logging.info(f"Finding duplicates for observable:{value}, type:{type}, return first one")
+            self.eiq_logging.info(
+                f"Finding duplicates for observable:{value}, type:{type}, return first one"
+            )
             result = {}
             result["created"] = str(observable_response["data"][0]["created_at"])[:16]
             result["last_updated"] = str(observable_response["data"][0]["last_updated_at"])[:16]
@@ -921,9 +1086,13 @@ class EclecticIQ_api:
 
             for k in observable_response["data"][0]["sources"]:
                 source_lookup_data = self.get_group_name(extract_uuid_from_url(k))
-                result["source_name"] += str(source_lookup_data["type"]) + ": " + str(source_lookup_data["name"]) + "; "
+                result["source_name"] += (
+                    str(source_lookup_data["type"]) + ": " + str(source_lookup_data["name"]) + "; "
+                )
 
-            result["platform_link"] = self.baseurl + "/main/intel/all/browse/observable?tab=overview&id=" + result["id"]
+            result["platform_link"] = (
+                self.baseurl + "/main/intel/all/browse/observable?tab=overview&id=" + result["id"]
+            )
 
             return result
 
@@ -942,14 +1111,20 @@ class EclecticIQ_api:
 
         observables_to_delete = {"data": {"observables": observables_list}}
 
-        r = self.send_api_request("delete", path=API_PATHS[self.eiq_api_version]["observables_batch_delete"], data=observables_to_delete)
+        r = self.send_api_request(
+            "delete",
+            path=API_PATHS[self.eiq_api_version]["observables_batch_delete"],
+            data=observables_to_delete,
+        )
 
         return json.loads(r.text)
 
     def delete_entity(self, entity_id):
         self.eiq_logging.info(f"Deleteing entity. id: {entity_id}")
 
-        self.send_api_request("delete", path=API_PATHS[self.eiq_api_version]["entities"] + str(entity_id))
+        self.send_api_request(
+            "delete", path=API_PATHS[self.eiq_api_version]["entities"] + str(entity_id)
+        )
 
         return "deleted"
 
@@ -962,7 +1137,9 @@ class EclecticIQ_api:
         """
         self.eiq_logging.info("Get all the taxonomy titles from Platform.")
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["taxonomy_get"], params={"limit": 500})
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["taxonomy_get"], params={"limit": 500}
+        )
 
         taxonomy = json.loads(r.text)
         taxonomy_dict = {}
@@ -982,7 +1159,9 @@ class EclecticIQ_api:
             return False
 
     def get_entity_realtionships(self, source_id=None, target_id=None):
-        self.eiq_logging.info(f"Get realtionshsip for entity. Source id: {source_id}, Destination id: {target_id}")
+        self.eiq_logging.info(
+            f"Get realtionshsip for entity. Source id: {source_id}, Destination id: {target_id}"
+        )
         params = {}
 
         if source_id:
@@ -992,7 +1171,9 @@ class EclecticIQ_api:
             params["filter[data.target]"] = target_id
             direction = "target"
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["relationships"], params=params)
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["relationships"], params=params
+        )
 
         parsed_response = json.loads(r.text)
         result = []
@@ -1002,11 +1183,17 @@ class EclecticIQ_api:
                 relation = {}
                 if direction == "source":
                     r = self.send_api_request(
-                        "get", path=API_PATHS[self.eiq_api_version]["entity_search"] + "/" + str(extract_uuid_from_url(i["data"]["target"]))
+                        "get",
+                        path=API_PATHS[self.eiq_api_version]["entity_search"]
+                        + "/"
+                        + str(extract_uuid_from_url(i["data"]["target"])),
                     )
                 elif direction == "target":
                     r = self.send_api_request(
-                        "get", path=API_PATHS[self.eiq_api_version]["entity_search"] + "/" + str(extract_uuid_from_url(i["data"]["source"]))
+                        "get",
+                        path=API_PATHS[self.eiq_api_version]["entity_search"]
+                        + "/"
+                        + str(extract_uuid_from_url(i["data"]["source"])),
                     )
 
                 related_entity_parsed_response = json.loads(r.text)
@@ -1020,7 +1207,9 @@ class EclecticIQ_api:
 
                 relation["entity_title"] = related_entity_parsed_response["data"]["data"]["title"]
                 relation["entity_id"] = related_entity_parsed_response["data"]["id"]
-                relation["observables_count"] = len(related_entity_parsed_response["data"]["observables"])
+                relation["observables_count"] = len(
+                    related_entity_parsed_response["data"]["observables"]
+                )
                 result.append(relation)
         return result
 
@@ -1061,7 +1250,9 @@ class EclecticIQ_api:
         self.eiq_logging.info(f"Looking up Entity {entity_id}.")
 
         try:
-            r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["entity_search"] + "/" + str(entity_id))
+            r = self.send_api_request(
+                "get", path=API_PATHS[self.eiq_api_version]["entity_search"] + "/" + str(entity_id)
+            )
             parsed_response = json.loads(r.text)
 
             if len(self.taxonomie_dict) == 0:
@@ -1071,7 +1262,9 @@ class EclecticIQ_api:
 
             result["entity_title"] = parsed_response["data"]["data"].get("title", "N/A")
             result["created_at"] = str(parsed_response["data"].get("created_at", "N/A"))[:16]
-            source = self.get_group_name(extract_uuid_from_url(parsed_response["data"]["sources"][0]))
+            source = self.get_group_name(
+                extract_uuid_from_url(parsed_response["data"]["sources"][0])
+            )
             result["source_name"] = source["type"] + ": " + source["name"]
             result["tags_list"] = []
             result["confidence"] = parsed_response["data"]["data"].get("confidence", "N/A")
@@ -1170,7 +1363,9 @@ class EclecticIQ_api:
             Otherwise returns False.
 
         """
-        self.eiq_logging.info(f"Searching Entity:{entity_value} with extracted observable:{observable_value}, type:{entity_type}")
+        self.eiq_logging.info(
+            f"Searching Entity:{entity_value} with extracted observable:{observable_value}, type:{entity_type}"
+        )
 
         params = {}
 
@@ -1194,7 +1389,9 @@ class EclecticIQ_api:
         if entity_type is not None:
             params["filter[type]"] = entity_type
 
-        r = self.send_api_request("get", path=API_PATHS[self.eiq_api_version]["entity_search"], params=params)
+        r = self.send_api_request(
+            "get", path=API_PATHS[self.eiq_api_version]["entity_search"], params=params
+        )
 
         search_response = json.loads(r.text)
 
@@ -1211,7 +1408,11 @@ class EclecticIQ_api:
     def elastic_search(self, search_payload=None, latency_check=False, page_size=10):
         self.eiq_logging.info("Searching in elastic")
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["entity_search"] + "?size=" + str(page_size), data=search_payload)
+        r = self.send_api_request(
+            "post",
+            path=API_PATHS[self.eiq_api_version]["entity_search"] + "?size=" + str(page_size),
+            data=search_payload,
+        )
 
         search_response = json.loads(r.text)
 
@@ -1258,7 +1459,9 @@ class EclecticIQ_api:
             Return created entity id if successful otherwise returns False.
 
         """
-        self.eiq_logging.info(f"Creating Entity in EclecticIQ Platform. Type:{entity_type}, title:{entity_title}")
+        self.eiq_logging.info(
+            f"Creating Entity in EclecticIQ Platform. Type:{entity_type}, title:{entity_title}"
+        )
 
         group_id = self.get_source_group_uid(source_group_name)
 
@@ -1334,7 +1537,11 @@ class EclecticIQ_api:
                     "title": entity_title,
                     "security_control": {
                         "type": "information-source",
-                        "time": {"type": "time", "start_time": today_begin, "start_time_precision": "second"},
+                        "time": {
+                            "type": "time",
+                            "start_time": today_begin,
+                            "start_time_precision": "second",
+                        },
                     },
                 },
                 "meta": {
@@ -1348,7 +1555,9 @@ class EclecticIQ_api:
             }
         }
 
-        r = self.send_api_request("post", path=API_PATHS[self.eiq_api_version]["entities"], data=entity)
+        r = self.send_api_request(
+            "post", path=API_PATHS[self.eiq_api_version]["entities"], data=entity
+        )
 
         entity_response = json.loads(r.text)
 

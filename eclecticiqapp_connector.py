@@ -45,7 +45,12 @@ class EclecticiqAppConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         if self._tip_of_id == "None":
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "No Outgoing Feed ID in asset parameters"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "No Outgoing Feed ID in asset parameters"
+                ),
+                None,
+            )
 
         artifact_count = param.get("artifact_count", 0)
         container_count = param.get("container_count", 0)
@@ -53,9 +58,19 @@ class EclecticiqAppConnector(BaseConnector):
         feed_info = self.eiq_api.get_feed_info(str(self._tip_of_id))
 
         if feed_info[0]["update_strategy"] not in ["REPLACE", "APPEND"]:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Outgoing feed update strategy not supported."), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Outgoing feed update strategy not supported."
+                ),
+                None,
+            )
         elif feed_info[0]["packaging_status"] != "SUCCESS":
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "Outgoing feed is running now. Wait for run complete first."), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "Outgoing feed is running now. Wait for run complete first."
+                ),
+                None,
+            )
 
         if feed_info[0]["update_strategy"] == "REPLACE":
             feed_content_block_list = self.eiq_api.get_feed_content_blocks(feed=feed_info[0])
@@ -83,11 +98,17 @@ class EclecticiqAppConnector(BaseConnector):
                     if i["data"]["type"] != "relation" and idref is not True:
                         container = {}
                         container["data"] = i
-                        container["source_data_identifier"] = "EIQ Platform, OF: {}, id#{}. Entity id:{}".format(
-                            feed_info[0]["name"], feed_info[0]["id"], i["id"]
+                        container["source_data_identifier"] = (
+                            "EIQ Platform, OF: {}, id#{}. Entity id:{}".format(
+                                feed_info[0]["name"], feed_info[0]["id"], i["id"]
+                            )
                         )
 
-                        container["name"] = i["data"].get("title", "No Title") + " - type: " + i["data"].get("type", "No Type")
+                        container["name"] = (
+                            i["data"].get("title", "No Title")
+                            + " - type: "
+                            + i["data"].get("type", "No Type")
+                        )
 
                         container["id"] = i["id"]
 
@@ -111,7 +132,11 @@ class EclecticiqAppConnector(BaseConnector):
                         results.append({"container": container, "artifacts": artifacts})
 
                 containers_processed, artifacts_processed = self._save_results(
-                    results, containers_processed, artifacts_processed, artifact_count, container_count
+                    results,
+                    containers_processed,
+                    artifacts_processed,
+                    artifact_count,
+                    container_count,
                 )
 
         elif feed_info[0]["update_strategy"] == "APPEND":
@@ -119,7 +144,9 @@ class EclecticiqAppConnector(BaseConnector):
             feed_last_run["last_ingested"] = self._state.get("last_ingested")
             feed_last_run["created_at"] = self._state.get("created_at")
 
-            feed_content_block_list = self.eiq_api.get_feed_content_blocks(feed=feed_info[0], feed_last_run=feed_last_run)
+            feed_content_block_list = self.eiq_api.get_feed_content_blocks(
+                feed=feed_info[0], feed_last_run=feed_last_run
+            )
             containers_processed = 0
             artifacts_processed = 0
 
@@ -152,11 +179,17 @@ class EclecticiqAppConnector(BaseConnector):
                     if i["data"]["type"] != "relation" and idref is not True:
                         container = {}
                         container["data"] = i
-                        container["source_data_identifier"] = "EIQ Platform, OF: {}, id#{}. Entity id:{}".format(
-                            feed_info[0]["name"], feed_info[0]["id"], i["id"]
+                        container["source_data_identifier"] = (
+                            "EIQ Platform, OF: {}, id#{}. Entity id:{}".format(
+                                feed_info[0]["name"], feed_info[0]["id"], i["id"]
+                            )
                         )
 
-                        container["name"] = i["data"].get("title", "No Title") + " - type: " + i["data"].get("type", "No Type")
+                        container["name"] = (
+                            i["data"].get("title", "No Title")
+                            + " - type: "
+                            + i["data"].get("type", "No Type")
+                        )
 
                         container["id"] = i["id"]
 
@@ -180,7 +213,11 @@ class EclecticiqAppConnector(BaseConnector):
                         results.append({"container": container, "artifacts": artifacts})
 
                 containers_processed, artifacts_processed = self._save_results(
-                    results, containers_processed, artifacts_processed, artifact_count, container_count
+                    results,
+                    containers_processed,
+                    artifacts_processed,
+                    artifact_count,
+                    container_count,
                 )
 
                 self._state["last_ingested"] = str(record)
@@ -189,13 +226,17 @@ class EclecticiqAppConnector(BaseConnector):
 
         return self.set_status(phantom.APP_SUCCESS)
 
-    def _save_results(self, results, containers_processed, artifacts_processed, artifacts_limit, containers_limit):
+    def _save_results(
+        self, results, containers_processed, artifacts_processed, artifacts_limit, containers_limit
+    ):
         for idx, item in enumerate(results):
             self.send_progress(f"Adding Container # {idx}")
 
             if containers_processed < containers_limit or containers_limit == 0:
                 ret_val, response, container_id = self.save_container(item["container"])
-                self.debug_print(f"save_container returns, value: {ret_val}, reason: {response}, id: {container_id}")
+                self.debug_print(
+                    f"save_container returns, value: {ret_val}, reason: {response}, id: {container_id}"
+                )
                 containers_processed += 1
                 if phantom.is_fail(ret_val):
                     continue
@@ -215,7 +256,9 @@ class EclecticiqAppConnector(BaseConnector):
                     self.send_progress(f"Adding Container # {idx}, Artifact # {idx2}")
                     ret_val, status_string, artifact_id = self.save_artifact(artifact)
                     artifacts_processed += 1
-                    self.debug_print(f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}")
+                    self.debug_print(
+                        f"save_artifact returns, value: {ret_val}, reason: {status_string}, id: {artifact_id}"
+                    )
                 else:
                     return containers_processed, artifacts_processed
 
@@ -295,16 +338,24 @@ class EclecticiqAppConnector(BaseConnector):
 
             try:
                 outgoing_feed_block_list = self.eiq_api.get_feed_content_blocks(outgoing_feed[0])
-                self.save_progress(f"Outgoing Feed is available in the Platform. There are {len(outgoing_feed_block_list)} blocks inside.")
+                self.save_progress(
+                    f"Outgoing Feed is available in the Platform. There are {len(outgoing_feed_block_list)} blocks inside."
+                )
             except Exception as e:
-                self.save_progress("Cannot collect data from Outgoing Feed. Check user permissions. Exception:" + str(e))
+                self.save_progress(
+                    "Cannot collect data from Outgoing Feed. Check user permissions. Exception:"
+                    + str(e)
+                )
 
             try:
                 test_block = self.eiq_api.download_block_list(outgoing_feed_block_list[0])
                 json.loads(test_block)
                 self.save_progress("Content test of Outgoing Feed passed.")
             except Exception as e:
-                self.save_progress("Content type test of Outgoing Feed failed. Check Content type in Platform. Exception:" + str(e))
+                self.save_progress(
+                    "Content type test of Outgoing Feed failed. Check Content type in Platform. Exception:"
+                    + str(e)
+                )
 
         if self._tip_group is not None:
             self.save_progress("-----------------------------------------")
@@ -328,7 +379,9 @@ class EclecticiqAppConnector(BaseConnector):
         if lookup_result is None:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "Domain not found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Domain not found in EclecticIQ Platform."
+            )
 
         elif isinstance(lookup_result, dict):
             parsed_response = {
@@ -344,7 +397,9 @@ class EclecticiqAppConnector(BaseConnector):
             summary = action_result.update_summary({})
             summary["total_count"] = "1"
 
-            return action_result.set_status(phantom.APP_SUCCESS, "Domain found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Domain found in EclecticIQ Platform."
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR)
 
@@ -358,7 +413,9 @@ class EclecticiqAppConnector(BaseConnector):
         if lookup_result is None:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "Email not found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Email not found in EclecticIQ Platform."
+            )
 
         elif isinstance(lookup_result, dict):
             parsed_response = {
@@ -374,7 +431,9 @@ class EclecticiqAppConnector(BaseConnector):
             summary = action_result.update_summary({})
             summary["total_count"] = "1"
 
-            return action_result.set_status(phantom.APP_SUCCESS, "Email found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Email found in EclecticIQ Platform."
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR)
 
@@ -406,11 +465,15 @@ class EclecticiqAppConnector(BaseConnector):
             action_result.add_data(result)
             summary["total_count"] = str(results_count)
             summary = action_result.update_summary({})
-            return action_result.set_status(phantom.APP_SUCCESS, "File hash found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "File hash found in EclecticIQ Platform."
+            )
         else:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "File hash not found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "File hash not found in EclecticIQ Platform."
+            )
 
     def _handle_ip_reputation(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -422,7 +485,9 @@ class EclecticiqAppConnector(BaseConnector):
         if lookup_result is None:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "IP not found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "IP not found in EclecticIQ Platform."
+            )
 
         elif isinstance(lookup_result, dict):
             parsed_response = {
@@ -452,7 +517,9 @@ class EclecticiqAppConnector(BaseConnector):
         if lookup_result is None:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "URL not found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "URL not found in EclecticIQ Platform."
+            )
 
         elif isinstance(lookup_result, dict):
             parsed_response = {
@@ -468,7 +535,9 @@ class EclecticiqAppConnector(BaseConnector):
             summary = action_result.update_summary({})
             summary["total_count"] = "1"
 
-            return action_result.set_status(phantom.APP_SUCCESS, "URL found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "URL found in EclecticIQ Platform."
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR)
 
@@ -477,7 +546,9 @@ class EclecticiqAppConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         if self._tip_group == "None":
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "No Group ID in asset parameters"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "No Group ID in asset parameters"), None
+            )
 
         observables_dict = self._prepare_observables(param)
 
@@ -513,7 +584,9 @@ class EclecticiqAppConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         if self._tip_group == "None":
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "No Group ID in asset parameters"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "No Group ID in asset parameters"), None
+            )
 
         try:
             param.get("observable_dictionary")
@@ -598,14 +671,20 @@ class EclecticiqAppConnector(BaseConnector):
         for observable in observable_params:
             record = dict(observable_type=observable[1], observable_value=observable[2])
 
-            record["observable_maliciousness"] = maliciousness_to_meta[observable[0]].get("confidence", "")
-            record["observable_classification"] = maliciousness_to_meta[observable[0]].get("classification", "")
+            record["observable_maliciousness"] = maliciousness_to_meta[observable[0]].get(
+                "confidence", ""
+            )
+            record["observable_classification"] = maliciousness_to_meta[observable[0]].get(
+                "classification", ""
+            )
 
             observables_list.append(record)
 
         return observables_list
 
-    def _prepare_entity_observables(self, observable1value, observable1type, observable1malicousness, observable_dict):
+    def _prepare_entity_observables(
+        self, observable1value, observable1type, observable1malicousness, observable_dict
+    ):
         """Method duplicate _prepare_observables method with difference in params names.
         Been added for backward compatibility.
 
@@ -651,8 +730,12 @@ class EclecticiqAppConnector(BaseConnector):
         result = []
         record = dict(observable_type=observable1type, observable_value=observable1value)
 
-        record["observable_maliciousness"] = maliciousness_to_meta[observable1malicousness].get("confidence", "")
-        record["observable_classification"] = maliciousness_to_meta[observable1malicousness].get("classification", "")
+        record["observable_maliciousness"] = maliciousness_to_meta[observable1malicousness].get(
+            "confidence", ""
+        )
+        record["observable_classification"] = maliciousness_to_meta[observable1malicousness].get(
+            "classification", ""
+        )
 
         result.append(record)
 
@@ -663,8 +746,12 @@ class EclecticiqAppConnector(BaseConnector):
                 observable = observable.split(",")
                 record = dict(observable_type=observable[1], observable_value=observable[0])
 
-                record["observable_maliciousness"] = maliciousness_to_meta_dict[observable[2]].get("confidence", "")
-                record["observable_classification"] = maliciousness_to_meta_dict[observable[2]].get("classification", "")
+                record["observable_maliciousness"] = maliciousness_to_meta_dict[observable[2]].get(
+                    "confidence", ""
+                )
+                record["observable_classification"] = maliciousness_to_meta_dict[observable[2]].get(
+                    "classification", ""
+                )
 
                 result.append(record)
 
@@ -683,7 +770,9 @@ class EclecticiqAppConnector(BaseConnector):
         entity_value = param.get("entity_title")
 
         self.debug_print("Making API call..")
-        query_result = self.eiq_api.search_entity(entity_value=entity_value, entity_type=entity_type, observable_value=query)
+        query_result = self.eiq_api.search_entity(
+            entity_value=entity_value, entity_type=entity_type, observable_value=query
+        )
 
         if (type(query_result) is dict) or (type(query_result) is list):
             output_result = []
@@ -700,11 +789,15 @@ class EclecticiqAppConnector(BaseConnector):
             summary = action_result.update_summary({})
             summary["total_count"] = len(query_result)
 
-            return action_result.set_status(phantom.APP_SUCCESS, "Entity found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Entity found in EclecticIQ Platform."
+            )
         elif query_result is False:
             summary = action_result.update_summary({})
             summary["total_count"] = "0"
-            return action_result.set_status(phantom.APP_SUCCESS, "No entities found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "No entities found in EclecticIQ Platform."
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR)
 
@@ -720,7 +813,9 @@ class EclecticiqAppConnector(BaseConnector):
             if "Status code:404" in str(query_result):
                 summary = action_result.update_summary({})
                 summary["total_count"] = "0"
-                return action_result.set_status(phantom.APP_SUCCESS, "No entities found in EclecticIQ Platform.")
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, "No entities found in EclecticIQ Platform."
+                )
             else:
                 return action_result.set_status(phantom.APP_ERROR)
         elif (type(query_result) is dict) or (type(query_result) is list):
@@ -734,7 +829,9 @@ class EclecticiqAppConnector(BaseConnector):
             summary = action_result.update_summary({})
             summary["total_count"] = 1
 
-            return action_result.set_status(phantom.APP_SUCCESS, "Entity found in EclecticIQ Platform.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Entity found in EclecticIQ Platform."
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR)
 
@@ -744,7 +841,9 @@ class EclecticiqAppConnector(BaseConnector):
 
         uri = param.get("uri")
         if not isinstance(uri, str) or not uri.startswith("/"):
-            return action_result.set_status(phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'"
+            )
 
         summary = action_result.update_summary({})
 
@@ -758,7 +857,9 @@ class EclecticiqAppConnector(BaseConnector):
             action_result.add_data(record)
             summary["total_count"] = 1
 
-            return action_result.set_status(phantom.APP_SUCCESS, "EclecticIQ GET request been executed succefully.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "EclecticIQ GET request been executed succefully."
+            )
         except Exception as e:
             status_code_re = re.search(r"\scode\:(\d*)", str(e))
             status_code = status_code_re.group(1)
@@ -775,7 +876,9 @@ class EclecticiqAppConnector(BaseConnector):
 
         uri = param.get("uri")
         if not isinstance(uri, str) or not uri.startswith("/"):
-            return action_result.set_status(phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'"
+            )
 
         summary = action_result.update_summary({})
 
@@ -788,7 +891,9 @@ class EclecticiqAppConnector(BaseConnector):
             action_result.add_data(record)
             summary["total_count"] = 1
 
-            return action_result.set_status(phantom.APP_SUCCESS, "EclecticIQ DELETE request been executed succefully.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "EclecticIQ DELETE request been executed succefully."
+            )
         except Exception as e:
             status_code_re = re.search(r"\scode\:(\d*)", str(e))
             status_code = status_code_re.group(1)
@@ -805,7 +910,9 @@ class EclecticiqAppConnector(BaseConnector):
 
         uri = param.get("uri")
         if not isinstance(uri, str) or not uri.startswith("/"):
-            return action_result.set_status(phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "EclecticIQ API request paths must begin with '/'"
+            )
 
         body = json.loads(param.get("body"))
 
@@ -821,7 +928,9 @@ class EclecticiqAppConnector(BaseConnector):
             action_result.add_data(record)
             summary["total_count"] = 1
 
-            return action_result.set_status(phantom.APP_SUCCESS, "EclecticIQ POST request been executed succefully.")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "EclecticIQ POST request been executed succefully."
+            )
         except Exception as e:
             status_code_re = re.search(r"\scode\:(\d*)", str(e))
             status_code = status_code_re.group(1)
