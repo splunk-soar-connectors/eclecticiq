@@ -21,7 +21,6 @@ import re
 
 import requests
 
-
 # from app.qpylib import qpylib
 
 __version__ = "1.0.0"
