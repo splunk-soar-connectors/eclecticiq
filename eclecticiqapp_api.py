@@ -1382,7 +1382,7 @@ class EclecticIQ_api:
             observable_data = self.lookup_observable(value=observable_value)
             try:
                 params["filter[observables]"] = observable_data["id"]
-            except:
+            except BaseException:
                 return False
 
         if entity_type is not None:
