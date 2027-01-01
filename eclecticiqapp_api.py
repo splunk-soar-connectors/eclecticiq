@@ -1,4 +1,4 @@
-# File: eclecticiqapp_api.py
+# This source file is eclecticiqapp_api.py.
 
 # Copyright (c) EclecticIQ, 2019-2026
 
@@ -20,8 +20,6 @@ import logging
 import re
 
 import requests
-
-# from app.qpylib import qpylib
 
 __version__ = "1.0.0"
 __license__ = "Apache License 2.0"
@@ -455,15 +453,6 @@ class EclecticIQ_api:
             "data": {
                 "id": feed_provider_task,
                 "is_active": True,
-                # "parameters": {
-                #     "basic_authentication_mode": False,
-                #     "collection_name": "multi-binding-fixed",
-                #     "polling_service_url": "https://test.taxiistand.com/read-only/services/poll",
-                #     "ssl_authentication_mode": False,
-                #     "taxii_version": "1.1",
-                #     "verify_ssl": False
-                # },
-                # "task_name": "eiq.incoming-transports.taxii",
                 "task_type": "provider_task",
                 "trigger": "null",
             }
@@ -638,7 +627,6 @@ class EclecticIQ_api:
                     "cwe",
                     "process",
                 ],
-                # "execution_schedule": "null",
                 "extract_types": [
                     "actor-id",
                     "address",
@@ -697,15 +685,11 @@ class EclecticIQ_api:
                     "winregistry",
                     "yara",
                 ],
-                # "half_life_filter": "null",
                 "include_without_link_type": True,
                 "intel_sets": [str(intel_set_id)],
                 "is_active": False,
                 "name": feed_title,
                 "require_valid_data": False,
-                # "source_reliability_filter": "null",
-                # "tlp_color_filter": "null",
-                # "tlp_color_override": "null",
                 "transport_configuration": {
                     "authorized_groups": [authorized_group_order_id],
                     "is_public": False,
@@ -757,21 +741,12 @@ class EclecticIQ_api:
 
         self.enable_outgoing_feed(outgoing_feed_full_info)
 
-        # couldn find way to detect that feed is fully created and enabled, without wait feed doesnt run oftenly
-        # time.sleep(0.5)
+        # The API provides no check here for when the feed has finished creating and enabling.
 
         run_task_outgoing_feed = {
             "data": {
                 "id": outgoing_feed_full_info["update_task"],
                 "is_active": True,
-                # "parameters": {
-                #     "basic_authentication_mode": False,
-                #     "collection_name": "multi-binding-fixed",
-                #     "polling_service_url": "https://test.taxiistand.com/read-only/services/poll",
-                #     "ssl_authentication_mode": False,
-                #     "taxii_version": "1.1",
-                #     "verify_ssl": False
-                # },
                 "task_name": "eiq.outgoing-feeds.feed_update",
                 "task_type": "utility_task",
                 "trigger": "null",

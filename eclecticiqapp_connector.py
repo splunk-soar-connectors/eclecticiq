@@ -1,4 +1,4 @@
-# File: eclectiqapp_connector.py
+# This source file is eclectiqapp_connector.py.
 
 # Copyright (c) EclecticIQ, 2019-2026
 
